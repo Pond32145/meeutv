@@ -12,7 +12,9 @@ const handle = app.getRequestHandler();
 await app.prepare();
 
 const httpServer = createServer((req, res) => handle(req, res));
-const io = new Server(httpServer, { maxHttpBufferSize: 1e5, destroyUpgrade: false });
+// CORS_ORIGIN: comma-separated site origins allowed to connect (needed only when the web page is hosted elsewhere, e.g. Vercel)
+const corsOrigin = process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()) : false;
+const io = new Server(httpServer, { maxHttpBufferSize: 1e5, destroyUpgrade: false, cors: corsOrigin ? { origin: corsOrigin } : undefined });
 
 // Let Next.js handle its own websocket upgrades (dev HMR)
 const nextUpgrade = app.getUpgradeHandler?.();

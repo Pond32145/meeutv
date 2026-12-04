@@ -189,7 +189,7 @@ export default function Home() {
   // ---- socket --------------------------------------------------------------
   useEffect(() => {
     if (!accepted) return;
-    const s = io();
+    const s = io(process.env.NEXT_PUBLIC_SOCKET_URL || undefined);
     socketRef.current = s;
 
     s.on('online', setOnline);
