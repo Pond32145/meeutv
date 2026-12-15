@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
+import { createRealtime } from '../lib/realtime';
 import { REGIONS, ALL_PROVINCES, T as t } from '../lib/data';
 import { Logo, ThaiFlag } from '../components/Brand';
 import AppHeader from '../components/AppHeader';
@@ -189,7 +189,7 @@ export default function Home() {
   // ---- socket --------------------------------------------------------------
   useEffect(() => {
     if (!accepted) return;
-    const s = io(process.env.NEXT_PUBLIC_SOCKET_URL || undefined);
+    const s = createRealtime();
     socketRef.current = s;
 
     s.on('online', setOnline);
