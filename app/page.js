@@ -84,6 +84,7 @@ export default function Home() {
   const pcRef = useRef(null);
   const pairRef = useRef(null);
   const pendingIce = useRef([]);
+  const goneRef = useRef(() => {});
   const localStream = useRef(null);
   const localVideo = useRef(null);
   const remoteVideo = useRef(null);
@@ -162,6 +163,15 @@ export default function Home() {
       }
       setRemoteReady(true);
     };
+    // The partner vanished without telling us (crash, lost network): don't leave a frozen frame on screen.
+    let dropTimer;
+    pc.oniceconnectionstatechange = () => {
+      clearTimeout(dropTimer);
+      const st = pc.iceConnectionState;
+      if (pcRef.current !== pc) return;
+      if (st === 'failed') goneRef.current();
+      else if (st === 'disconnected') dropTimer = setTimeout(() => { if (pcRef.current === pc && pc.iceConnectionState !== 'connected') goneRef.current(); }, 6000);
+    };
     return pc;
   }, []);
 
@@ -233,7 +243,7 @@ export default function Home() {
       }
     });
 
-    s.on('partner-left', () => {
+    const onPartnerLeft = () => {
       closePeer();
       addMsg('sys', tRef.current.partnerLeft);
       setEndReason('left');
@@ -241,9 +251,12 @@ export default function Home() {
         setStat('searching');
         s.emit('find', optsRef.current);
       } else {
+        s.emit('stop');
         setStat('idle');
       }
-    });
+    };
+    s.on('partner-left', onPartnerLeft);
+    goneRef.current = onPartnerLeft;
 
     s.on('chat', (text) => { setPartnerTyping(false); addMsg('them', text); });
     s.on('typing', (on) => setPartnerTyping(on));
