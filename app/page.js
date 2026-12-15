@@ -7,6 +7,7 @@ import { Logo, ThaiFlag } from '../components/Brand';
 import AppHeader from '../components/AppHeader';
 import AppFooter from '../components/AppFooter';
 import ChatPanel from '../components/ChatPanel';
+import SelfPip from '../components/SelfPip';
 import ConnectionStatus from '../components/ConnectionStatus';
 import MatchingOverlay from '../components/MatchingOverlay';
 import Modal from '../components/Modal';
@@ -215,7 +216,7 @@ export default function Home() {
     let sx = 0, sy = 0, dx = 0, tracking = false;
     const settle = () => { el.style.transition = 'transform .22s ease, opacity .22s ease'; el.style.transform = ''; el.style.opacity = ''; };
     const start = (e) => {
-      if (statusRef.current !== 'connected' || e.touches.length !== 1) return;
+      if (statusRef.current !== 'connected' || e.touches.length !== 1 || e.target.closest?.('.pip')) return;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; tracking = true;
       el.style.transition = 'none';
     };
@@ -524,6 +525,7 @@ export default function Home() {
           <VideoPanel variant="remote" videoRef={remoteVideo} panelRef={remotePanel} muted={strangerMuted} showVideo={conn === 'connected'}>
             <MatchingOverlay state={conn} t={t} onStart={() => find()} onCancel={stop} media={media} />
             {notice && <div key={notice.id} className="notice" role="status">{notice.text}</div>}
+            <SelfPip streamRef={localStream} mirror={mirror} label={t.you} />
             {partner && (
               <div className="badge"><ThaiFlag /> {partnerLabel}</div>
             )}

@@ -459,3 +459,13 @@ button { -webkit-tap-highlight-color: transparent; }
   .controls-bar .btn-stop .btn-label { display: none; }
   .stage .chat-panel { bottom: 46px; }
 }
+
+/* Fullscreen: small draggable self-view */
+.pip {
+  display: none; position: absolute; right: 16px; bottom: 16px; z-index: 8;
+  width: clamp(96px, 24vmin, 200px); aspect-ratio: 1 / 1; border-radius: var(--r-md); overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, .85); box-shadow: var(--shadow-lg); background: #000;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.pip:active { cursor: grabbing; }
+.vp:fullscreen .pip { display: block; }

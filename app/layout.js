@@ -1,11 +1,15 @@
 import './globals.css';
+import PwaRegister from '../components/PwaRegister';
 
 export const metadata = {
   title: 'meeutv — วิดีโอแชทสุ่มกับคนไทย',
   description: 'สุ่มคุยวิดีโอกับคนไทยทั่วประเทศ',
+  applicationName: 'meeutv',
+  appleWebApp: { capable: true, title: 'meeutv', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
 };
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#f6f7fc' };
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6f7fc' };
 
 export default function RootLayout({ children }) {
   return (
@@ -16,7 +20,10 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }
