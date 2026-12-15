@@ -424,3 +424,38 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px) {
   .app-footer { display: none; }
 }
+
+
+/* transient system notice: pops in, stays a moment, fades away */
+@keyframes notice { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
+.notice { position: absolute; left: 50%; bottom: 14px; z-index: 5; max-width: calc(100% - 24px); padding: 9px 16px; border-radius: var(--r-pill); background: rgba(28, 26, 47, .78); color: #fff; font-size: var(--fs-sm); font-weight: 500; text-align: center; backdrop-filter: blur(8px); box-shadow: var(--shadow-md); pointer-events: none; animation: notice 3.2s ease forwards; }
+
+/* Mobile: buttons + message box share one row; chat floats faintly over the video */
+@media (max-width: 640px) {
+  .controls-bar { grid-template-columns: auto auto minmax(0, 1fr); }
+  .controls-bar .btn { width: auto; padding: 0 12px; font-size: 14px; gap: 6px; }
+  .controls-bar .chat-input { grid-column: auto; padding-left: 12px; }
+
+  .stage { position: relative; }
+  .stage:has(.chat-panel:not(.empty)) { --chat-h: 0px; grid-template-rows: auto auto; }
+  .stage .chat-panel {
+    contain: none; position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6;
+    max-height: 38%; background: none; border: none; box-shadow: none; border-radius: 0;
+    opacity: .5; transition: opacity var(--t-med, .2s) ease;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%); mask-image: linear-gradient(to bottom, transparent, #000 28%);
+  }
+  .app:has(.chat-input:focus-within) .stage .chat-panel { opacity: 1; }
+  .stage .chat-panel .messages { padding: 18px 0 0; }
+}
+
+.notice { white-space: pre-line; }
+.vp-remote { touch-action: pan-y; }
+
+/* Mobile: skipping is a swipe, so only a compact Stop button stays next to the message box */
+@media (max-width: 640px) {
+  .controls-bar { grid-template-columns: auto minmax(0, 1fr); }
+  .controls-bar .btn-next { display: none; }
+  .controls-bar .btn-stop { min-width: 0; width: 44px; padding: 0; justify-content: center; }
+  .controls-bar .btn-stop .btn-label { display: none; }
+  .stage .chat-panel { bottom: 46px; }
+}

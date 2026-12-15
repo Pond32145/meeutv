@@ -6,18 +6,18 @@ const Chevron = () => (
 
 export function NextButton({ onClick, label, disabled }) {
   return (
-    <button className="btn btn-next" onClick={onClick} disabled={disabled}>
+    <button className="btn btn-next" onClick={onClick} disabled={disabled} aria-label={label}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5.5v13a1 1 0 0 0 1.6.8l8-6.5a1 1 0 0 0 0-1.6l-8-6.5A1 1 0 0 0 4 5.5zm9 0v13a1 1 0 0 0 1.6.8l8-6.5a1 1 0 0 0 0-1.6l-8-6.5A1 1 0 0 0 13 5.5z" /></svg>
-      {label}
+      <span className="btn-label">{label}</span>
     </button>
   );
 }
 
 export function StopButton({ onClick, label, disabled }) {
   return (
-    <button className="btn btn-stop" onClick={onClick} disabled={disabled}>
+    <button className="btn btn-stop" onClick={onClick} disabled={disabled} aria-label={label}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
-      {label}
+      <span className="btn-label">{label}</span>
     </button>
   );
 }

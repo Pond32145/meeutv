@@ -10,9 +10,11 @@ export default function ChatPanel({ messages, typing, t, onRetry }) {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, typing]);
   const empty = messages.length === 0 && !typing;
+  // on phones the panel floats over the video; tapping it brings up the message box
+  const focusInput = () => document.querySelector('.chat-input input:not(:disabled)')?.focus();
 
   return (
-    <aside className={`chat-panel ${empty ? 'empty' : ''}`} aria-label={t.chatPanel}>
+    <aside className={`chat-panel ${empty ? 'empty' : ''}`} aria-label={t.chatPanel} onClick={focusInput}>
       {empty ? (
         <p className="chat-empty">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>

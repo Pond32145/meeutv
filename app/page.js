@@ -79,6 +79,8 @@ export default function Home() {
   const [permission, setPermission] = useState({ cam: 'unknown', mic: 'unknown' });
   const [showReport, setShowReport] = useState(false);
   const [toast, setToast] = useState('');
+  const [notice, setNotice] = useState(null);
+  const noticeTimer = useRef(null);
 
   const socketRef = useRef(null);
   const pcRef = useRef(null);
@@ -99,9 +101,15 @@ export default function Home() {
 
   const setStat = (s) => { statusRef.current = s; setStatus(s); };
   const addMsg = (from, text, state) => {
+    if (from === 'sys') return notify(text); // system events pop up briefly instead of filling the chat
     const id = Math.random();
     setMessages((m) => [...m.slice(-199), { from, text, id, ts: Date.now(), state }]);
     return id;
+  };
+  const notify = (text) => {
+    clearTimeout(noticeTimer.current);
+    setNotice({ id: Math.random(), text });
+    noticeTimer.current = setTimeout(() => setNotice(null), 3200);
   };
   const setMsgState = (id, state) => setMessages((m) => m.map((x) => (x.id === id ? { ...x, state } : x)));
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(''), 4000); };
@@ -188,6 +196,9 @@ export default function Home() {
     find('next');
   }, [find]);
 
+  const nextRef = useRef(null);
+  nextRef.current = next;
+
   const stop = useCallback(() => {
     socketRef.current?.emit('stop');
     closePeer();
@@ -195,6 +206,45 @@ export default function Home() {
     setStat('idle');
     addMsg('sys', tRef.current.stopped);
   }, [closePeer]);
+
+  // Phones: swipe the other person's video sideways to skip to the next one.
+  useEffect(() => {
+    if (!accepted) return;
+    const el = remotePanel.current;
+    if (!el) return;
+    let sx = 0, sy = 0, dx = 0, tracking = false;
+    const settle = () => { el.style.transition = 'transform .22s ease, opacity .22s ease'; el.style.transform = ''; el.style.opacity = ''; };
+    const start = (e) => {
+      if (statusRef.current !== 'connected' || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; tracking = true;
+      el.style.transition = 'none';
+    };
+    const move = (e) => {
+      if (!tracking) return;
+      dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (Math.abs(dy) > Math.abs(dx) * 1.2) return; // mostly vertical: ignore
+      el.style.transform = `translateX(${dx * 0.6}px) rotate(${dx / 70}deg)`;
+      el.style.opacity = String(1 - Math.min(Math.abs(dx) / 400, 0.5));
+    };
+    const end = () => {
+      if (!tracking) return;
+      tracking = false;
+      const go = Math.abs(dx) > 80;
+      settle();
+      if (go) nextRef.current?.();
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: true });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+    };
+  }, [accepted]);
 
   // ---- socket --------------------------------------------------------------
   useEffect(() => {
@@ -212,7 +262,12 @@ export default function Home() {
       setPartner(partner);
       setMessages([]);
       setStat('connected');
-      addMsg('sys', `${tRef.current.connectedFrom} ${partner.province ? '📍 ' + partner.province : '🇹🇭 ประเทศไทย'}`);
+      let hint = '';
+      try {
+        const n = Number(localStorage.getItem('jp_swipeHint') || 0);
+        if (matchMedia('(pointer: coarse)').matches && n < 3) { hint = '\n' + tRef.current.swipeHint; localStorage.setItem('jp_swipeHint', String(n + 1)); }
+      } catch {}
+      addMsg('sys', `${tRef.current.connectedFrom} ${partner.province ? '📍 ' + partner.province : '📍 ประเทศไทย'}${hint}`);
       const pc = createPeer(pairId);
       if (initiator) {
         const offer = await pc.createOffer();
@@ -468,6 +523,7 @@ export default function Home() {
         <section className="stage">
           <VideoPanel variant="remote" videoRef={remoteVideo} panelRef={remotePanel} muted={strangerMuted} showVideo={conn === 'connected'}>
             <MatchingOverlay state={conn} t={t} onStart={() => find()} onCancel={stop} media={media} />
+            {notice && <div key={notice.id} className="notice" role="status">{notice.text}</div>}
             {partner && (
               <div className="badge"><ThaiFlag /> {partnerLabel}</div>
             )}
